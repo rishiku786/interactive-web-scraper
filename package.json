@@ -1,0 +1,21 @@
+{
+  "name": "interactive-web-scraper",
+  "version": "1.0.0",
+  "description": "Interactive Web Scraping Studio with SSE and puppeteer-core",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "axios": "^1.7.2",
+    "cheerio": "^1.0.0",
+    "puppeteer-core": "^22.12.1",
+    "express-rate-limit": "^7.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

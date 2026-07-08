@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaScrape Studio | Interactive Web Scraper</title>
+  <!-- Outfit & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- Decorative Background Glows -->
+  <div class="glow-orb orb-indigo"></div>
+  <div class="glow-orb orb-cyan"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <i data-lucide="terminal" class="logo-icon"></i>
+        <h1>NovaScrape <span>Studio</span></h1>
+      </div>
+      <div class="status-bar">
+        <span class="status-indicator idle" id="global-status-indicator"></span>
+        <span class="status-text" id="global-status-text">Ready to Scrape</span>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Panel: Control Center -->
+      <aside class="control-panel glass-panel">
+        <div class="panel-header">
+          <i data-lucide="sliders"></i>
+          <h2>Control Panel</h2>
+        </div>
+
+        <form id="scraper-form" onsubmit="event.preventDefault();">
+          <!-- Target URL -->
+          <div class="form-group">
+            <label for="target-url">Target URL</label>
+            <div class="input-wrapper">
+              <i data-lucide="globe"></i>
+              <input type="url" id="target-url" placeholder="https://example.com" required autocomplete="off">
+            </div>
+          </div>
+
+          <!-- JavaScript Execution Toggle -->
+          <div class="form-group js-toggle-group">
+            <div class="toggle-info">
+              <span class="toggle-title">Enable JavaScript</span>
+              <span class="toggle-desc">Use headless browser for dynamic websites</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="enable-js">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Preset Scrapers -->
+          <div class="form-group">
+            <label for="preset-selector">Preset Templates</label>
+            <div class="select-wrapper">
+              <i data-lucide="box"></i>
+              <select id="preset-selector">
+                <option value="custom">-- Custom Scraper --</option>
+                <option value="quotes">Quotes to Scrape (Static)</option>
+                <option value="quotes-js">Quotes to Scrape (JS Dynamic)</option>
+                <option value="books">Books to Scrape (Static)</option>
+                <option value="wikipedia">Wikipedia Table (Static)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CSS Selectors Configuration -->
+          <div class="form-group selectors-group">
+            <div class="selectors-header">
+              <label>Target Selectors</label>
+              <button type="button" class="btn-icon" id="add-selector-row" title="Add Selector Row">
+                <i data-lucide="plus"></i>
+              </button>
+            </div>
+            
+            <div id="selectors-list" class="selectors-list">
+              <!-- Dynamically populated rows -->
+            </div>
+          </div>
+
+          <!-- Results Capping -->
+          <div class="form-group">
+            <label for="results-limit">Limit Results (Max 500)</label>
+            <div class="input-wrapper">
+              <i data-lucide="hash"></i>
+              <input type="number" id="results-limit" min="1" max="500" value="100">
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <button type="button" id="start-btn" class="btn-primary">
+            <span class="btn-text">Execute Scraper</span>
+            <i data-lucide="play" class="btn-icon-right"></i>
+          </button>
+        </form>
+
+        <!-- Scraping History Section -->
+        <div class="history-section">
+          <div class="panel-header header-sm">
+            <i data-lucide="history"></i>
+            <h3>Scrape History</h3>
+          </div>
+          <div id="history-list" class="history-list">
+            <div class="history-empty">No previous scrapes recorded</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Panel: Workspace -->
+      <main class="workspace-panel">
+        
+        <!-- Live Terminal logs Console -->
+        <section class="console-card glass-panel">
+          <div class="panel-header card-header-flex">
+            <div class="header-title">
+              <i data-lucide="activity" class="text-cyan"></i>
+              <h2>Live Status Console</h2>
+            </div>
+            <div class="terminal-actions">
+              <button type="button" class="btn-link" id="clear-console-btn">Clear Logs</button>
+            </div>
+          </div>
+          <div class="terminal-body" id="terminal-logs">
+            <div class="terminal-line system-line">[SYSTEM] Studio initialized. Select a preset or configure custom selectors and click "Execute Scraper".</div>
+          </div>
+        </section>
+
+        <!-- Stats Cards Panel -->
+        <section class="stats-row">
+          <div class="stat-card glass-panel">
+            <div class="stat-icon icon-indigo">
+              <i data-lucide="clock"></i>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Execution Time</span>
+              <span class="stat-val" id="stat-time">-</span>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon icon-cyan">
+              <i data-lucide="database"></i>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Items Extracted</span>
+              <span class="stat-val" id="stat-count">-</span>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon icon-emerald">
+              <i data-lucide="shield-check"></i>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Status Code</span>
+              <span class="stat-val" id="stat-status">-</span>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon icon-purple">
+              <i data-lucide="file-text"></i>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">HTML Payload</span>
+              <span class="stat-val" id="stat-size">-</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Results Display Panel -->
+        <section class="results-card glass-panel">
+          <!-- Toolbar & Tabs -->
+          <div class="results-toolbar">
+            <div class="tabs">
+              <button class="tab-btn active" data-tab="table-tab">
+                <i data-lucide="table"></i> Table View
+              </button>
+              <button class="tab-btn" data-tab="grid-tab">
+                <i data-lucide="layout-grid"></i> Card Grid
+              </button>
+              <button class="tab-btn" data-tab="json-tab">
+                <i data-lucide="code-2"></i> Raw JSON
+              </button>
+            </div>
+
+            <!-- Search and Export Toolbar -->
+            <div class="toolbar-actions">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="search-filter" placeholder="Filter results..." disabled autocomplete="off">
+              </div>
+              <div class="dropdown-export">
+                <button type="button" class="btn-secondary" id="export-dropdown-btn" disabled>
+                  <i data-lucide="download"></i> Export Data
+                </button>
+                <div class="dropdown-content" id="export-dropdown-content">
+                  <button id="export-json"><i data-lucide="file-json" class="text-purple"></i> Export as JSON</button>
+                  <button id="export-csv"><i data-lucide="file-spreadsheet" class="text-emerald"></i> Export as CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Truncation Limit Warning Banner -->
+          <div id="truncation-warning" class="warning-banner hidden">
+            <i data-lucide="alert-triangle"></i>
+            <span id="warning-text">Result limit of 500 exceeded. Data has been truncated.</span>
+          </div>
+
+          <!-- Tab Content Panes -->
+          <div class="tab-content">
+            <!-- Table Pane -->
+            <div class="tab-pane active" id="table-tab">
+              <div class="table-container">
+                <table id="results-table">
+                  <thead>
+                    <tr>
+                      <th class="empty-header">No Data Loaded</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="empty-cell">
+                        <div class="no-data-msg">
+                          <i data-lucide="table-2"></i>
+                          <p>Perform a scrape to view data in table format</p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Pagination controls -->
+              <div class="pagination-area" id="pagination-controls" style="display: none;">
+                <span class="pagination-info" id="pagination-info">Showing 0-0 of 0 entries</span>
+                <div class="pagination-buttons">
+                  <button id="prev-page-btn" disabled><i data-lucide="chevron-left"></i></button>
+                  <button id="next-page-btn" disabled><i data-lucide="chevron-right"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grid Card Pane -->
+            <div class="tab-pane" id="grid-tab">
+              <div class="grid-container" id="results-grid">
+                <div class="no-data-msg cell-height">
+                  <i data-lucide="grid"></i>
+                  <p>Perform a scrape to view data in visual cards</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Raw JSON Pane -->
+            <div class="tab-pane" id="json-tab">
+              <pre class="json-code"><code id="results-json">// Scraped JSON output will render here</code></pre>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Client-side Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
